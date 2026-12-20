@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سوقنا – منصة الموردين والتجار</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1d2b24;--mut:#6b7a72;--pri:#0f7a4f;--pri2:#e8f4ee;--bd:#e2e0d8;--red:#b3402f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121815;--card:#1b241f;--tx:#e8efe9;--mut:#93a59a;--pri:#3dbd85;--pri2:#1e3329;--bd:#2c3a32;--red:#e07a68;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,Tahoma,Arial,sans-serif;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0 14px}
+.logo{font-size:28px;font-weight:800;color:var(--pri)}.logo small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.rate{background:var(--pri2);border:1px solid var(--bd);border-radius:14px;padding:8px 14px;font-size:14px}.rate b{font-size:18px;color:var(--pri)}
+nav{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--bd);margin-bottom:16px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;font-weight:500;color:var(--mut);cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--pri);border-color:var(--pri);font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,var(--pri),#0b5a3a);color:#fff;border-radius:18px;padding:26px 20px;margin-bottom:16px}
+.hero h1{margin:0 0 6px;font-size:26px}.hero p{margin:0;opacity:.92}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+button.b{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.b.s{background:var(--pri2);color:var(--pri)}button.b.r{background:var(--red)}button.b.sm{padding:5px 10px;font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:var(--pri2);color:var(--pri);margin-inline-end:4px;text-decoration:none}
+.tag.g{background:#f6e7c6;color:#7a5410}.tag.x{background:#f5d9d4;color:var(--red)}
+.price{font-size:20px;font-weight:800;color:var(--pri)}.mut{color:var(--mut);font-size:13px}.hide{display:none!important}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.plan{text-align:center}.plan .price{font-size:26px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:30px;z-index:9;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1}
+.empty{text-align:center;color:var(--mut);padding:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="logo">🏪 سوقنا<small>منصة تجمع الموردين والتجار في مكان واحد</small></div>
+ <div class="rate" id="rate">سعر الصرف: —</div>
+ <button class="b s sm" id="authbtn">دخول / تسجيل</button>
+</header>
+<nav id="nav">
+ <button data-t="home" class="on">العروض</button>
+ <button data-t="join">انضم كتاجر</button>
+ <button data-t="mine" class="hide">عروضي</button>
+ <button data-t="admin" class="hide">لوحة الإدارة</button>
+</nav>
+<div id="status" class="card hide"></div>
+
+<div id="auth" class="card hide"><h3 style="margin-top:0">الدخول إلى سوقنا</h3>
+ <label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="email">
+ <label>كلمة المرور (6 أحرف على الأقل)</label><input id="pw" type="password" autocomplete="current-password">
+ <p><button class="b" id="login">دخول</button> <button class="b s" id="signup">إنشاء حساب</button> <button class="b s" id="logout">خروج</button></p></div>
+
+<section id="t-home">
+ <div class="hero"><h1>قارن أسعار الموردين قبل ما تشتري</h1><p>سوقنا وسيط فقط: نعرض البضائع والأسعار، والتواصل والدفع بينك وبين المورد مباشرة.</p></div>
+ <div class="card"><div class="row">
+  <div><label>ابحث عن منتج</label><input id="q" placeholder="مثال: سكر، زيت، أرز..."></div>
+  <div><label>المنطقة</label><select id="fr"></select></div>
+  <div><label>العملة</label><select id="cur"><option value="usd">دولار $</option><option value="syp">ليرة سورية</option></select></div>
+ </div></div>
+ <div id="offers" class="grid"></div>
+ <h3>الاشتراكات</h3><div class="plans" id="plans"></div>
+</section>
+
+<section id="t-join" class="hide">
+ <div class="card"><h3 style="margin-top:0">طلب انضمام</h3>
+ <p class="mut">سجّل دخولك أولاً. يراجع مدير المنصة كل طلب، وعند القبول يُفعَّل اشتراكك.</p>
+ <label>اسم المحل / المؤسسة</label><input id="a-name" maxlength="80">
+ <div class="row"><div><label>الصفة</label><select id="a-role"><option>تاجر</option><option>مورد</option><option>تاجر ومورد</option></select></div>
+ <div><label>المنطقة</label><select id="a-reg"></select></div></div>
+ <label>رقم التواصل (واتساب)</label><input id="a-phone" inputmode="tel" maxlength="20">
+ <label>نبذة عن نشاطك</label><textarea id="a-note" rows="3" maxlength="300"></textarea>
+ <p><button class="b" id="a-send">إرسال الطلب</button></p></div>
+</section>
+
+<section id="t-mine" class="hide">
+ <div class="card"><h3 style="margin-top:0">إضافة منتج</h3>
+ <div class="row"><div><label>المنتج</label><input id="m-t" maxlength="60"></div><div><label>الوحدة</label><input id="m-u" placeholder="كغ، كرتونة، طن" maxlength="20"></div></div>
+ <div class="row"><div><label>السعر</label><input id="m-p" type="number" min="0" step="any"></div>
+ <div><label>بالعملة</label><select id="m-c"><option value="usd">دولار $</option><option value="syp">ليرة سورية</option></select></div>
+ <div><label>منطقة التسليم</label><select id="m-r"></select></div></div>
+ <p><button class="b" id="m-add">إضافة</button></p></div>
+ <div id="mine-list"></div>
+</section>
+
+<section id="t-admin" class="hide">
+ <div class="card"><h3 style="margin-top:0">الإعدادات</h3>
+ <div class="row"><div><label>سعر الدولار (ل.س) — من تطبيق الليرة اليوم</label><input id="s-rate" type="number" min="0" step="any"></div>
+ <div><label>الاشتراك الشهري ($)</label><input id="s-m" type="number" min="0" step="any"></div>
+ <div><label>الاشتراك السنوي ($)</label><input id="s-y" type="number" min="0" step="any"></div></div>
+ <p><button class="b" id="s-save">حفظ</button></p></div>
+ <h3>طلبات الانضمام</h3><div id="apps"></div>
+ <h3>الأعضاء</h3><div id="members"></div>
+</section>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL="https://bqlobuyvcomelqispyfd.supabase.co", SUPABASE_KEY="sb_publishable_oYQLNRzMh0VvSjDXCyjUZw_AejVgGTv";
+const REG=["دمشق","ريف دمشق","حلب","حمص","حماة","اللاذقية","طرطوس","إدلب","درعا","السويداء","القنيطرة","دير الزور","الرقة","الحسكة"];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n=(v,d=0)=>Number(v||0).toLocaleString("en-US",{maximumFractionDigits:d});
+const DAY=864e5,sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let me=null,admin=false,S={},M={},I=[],A=[],myApp=null,filled=false;
+const toast=t=>{const x=$("#toast");x.textContent=t;x.classList.add("on");setTimeout(()=>x.classList.remove("on"),2600)};
+const opts=(el,f="")=>el.innerHTML=f+REG.map(r=>`<option>${e(r)}</option>`).join("");
+opts($("#fr"),'<option value="">كل المناطق</option>');opts($("#a-reg"));opts($("#m-r"));
+$("#nav").onclick=ev=>{const t=ev.target.dataset.t;if(!t)return;$$("nav button").forEach(b=>b.classList.toggle("on",b===ev.target));$$("section").forEach(s=>s.classList.toggle("hide",s.id!=="t-"+t))};
+const active=id=>{const m=M[id];return !!m&&m.status==="approved"&&new Date(m.expires_at)>Date.now()};
+const rate=()=>Number(S.rate)||0;
+const money=(u,c)=>c==="syp"?(rate()?n(u*rate())+" ل.س":"—"):"$"+n(u,2);
+const dt=d=>new Date(d).toLocaleDateString("ar");
+
+function renderTop(){
+ $("#rate").innerHTML=rate()?`1$ = <b>${n(rate())}</b> ل.س<div class="mut">آخر تحديث: ${S.updated_at?new Date(S.updated_at).toLocaleString("ar"):"—"}</div>`:"سعر الصرف: لم يُحدَّد بعد";
+ const f=(t,v,s)=>`<div class="card plan"><div>${t}</div><div class="price">$${n(v,2)}</div><div class="mut">${rate()?n(v*rate())+" ل.س":""} ${s}</div></div>`;
+ $("#plans").innerHTML=(S.monthly||S.yearly)?f("شهري",S.monthly,"/ شهر")+f("سنوي",S.yearly,"/ سنة"):'<div class="empty">سيُعلن عن الأسعار قريباً</div>';
+ $("#authbtn").textContent=me?"حسابي":"دخول / تسجيل";
+ $("[data-t=mine]").classList.toggle("hide",!me||(!active(me.id)&&!admin));
+ $("[data-t=admin]").classList.toggle("hide",!admin);
+ const m=me&&M[me.id];let h="";
+ if(!me)h="سجّل دخولك لتصفّح العروض وإرسال طلب انضمام.";
+ else if(m&&m.status==="approved")h=active(me.id)?`✅ حسابك مفعّل حتى ${dt(m.expires_at)}`:"⚠️ انتهى اشتراكك، تواصل مع الإدارة للتجديد.";
+ else if(m&&m.status==="rejected")h="❌ لم يُقبل طلبك. تواصل مع الإدارة للاستفسار.";
+ else if(m)h="⛔ حسابك موقوف مؤقتاً.";
+ else if(myApp)h="⏳ طلبك قيد المراجعة.";
+ $("#status").classList.toggle("hide",!h);$("#status").textContent=h;
+}
+function renderOffers(){
+ const q=$("#q").value.trim().toLowerCase(),fr=$("#fr").value,cur=$("#cur").value,key=x=>x.title.trim().toLowerCase()+"|"+x.unit;
+ const all=I.filter(x=>active(x.user_id)).map(x=>({...x,sup:M[x.user_id].name,ph:M[x.user_id].phone}));
+ const min={};all.forEach(x=>{if(!(key(x) in min)||x.price_usd<min[key(x)])min[key(x)]=Number(x.price_usd)});
+ const list=all.filter(x=>(!q||x.title.toLowerCase().includes(q))&&(!fr||x.region===fr)).sort((a,b)=>a.price_usd-b.price_usd);
+ $("#offers").innerHTML=list.length?list.map(x=>{const ph=String(x.ph||"").replace(/[^\d]/g,"");
+  return `<div class="card"><div><b>${e(x.title)}</b> ${Number(x.price_usd)===min[key(x)]?'<span class="tag g">الأرخص</span>':""}</div>
+  <div class="price">${money(x.price_usd,cur)} <span class="mut">/ ${e(x.unit)}</span></div>
+  <div class="mut">${e(x.sup)} · ${e(x.region)}</div>
+  ${ph?`<p style="margin:8px 0 0"><a class="tag" href="https://wa.me/${ph}" target="_blank" rel="noopener">تواصل واتساب</a><span class="mut">${e(x.ph)}</span></p>`:""}</div>`}).join(""):`<div class="empty" style="grid-column:1/-1">${me?"لا توجد عروض مطابقة حالياً":"سجّل دخولك لعرض العروض"}</div>`;
+}
+function renderMine(){
+ const mine=me?I.filter(x=>x.user_id===me.id):[];
+ $("#mine-list").innerHTML=mine.length?mine.map(x=>`<div class="card row" style="align-items:center"><div style="flex:3"><b>${e(x.title)}</b><div class="mut">${e(x.region)} · ${e(x.unit)}</div></div><div class="price">$${n(x.price_usd,2)}</div><div><button class="b r sm" data-del="${e(x.id)}">حذف</button></div></div>`).join(""):'<div class="empty">لم تضف منتجات بعد</div>';
+}
+function renderAdmin(){
+ if(!admin)return;
+ if(!filled){filled=true;$("#s-rate").value=S.rate||"";$("#s-m").value=S.monthly||"";$("#s-y").value=S.yearly||""}
+ $("#apps").innerHTML=A.length?A.map(a=>`<div class="card"><b>${e(a.name)}</b> <span class="tag">${e(a.role)}</span><span class="tag">${e(a.region)}</span><div class="mut">${e(a.phone)} — ${e(a.note)}</div>
+ <p style="margin:8px 0 0"><button class="b sm" data-ap="monthly" data-id="${e(a.user_id)}">قبول شهري</button> <button class="b s sm" data-ap="yearly" data-id="${e(a.user_id)}">قبول سنوي</button> <button class="b r sm" data-rj="${e(a.user_id)}">رفض</button></p></div>`).join(""):'<div class="empty">لا طلبات جديدة</div>';
+ const ids=Object.keys(M);
+ $("#members").innerHTML=ids.length?ids.map(id=>{const m=M[id],ok=active(id);return `<div class="card row" style="align-items:center"><div style="flex:3"><b>${e(m.name)}</b> <span class="tag ${ok?"":"x"}">${ok?"فعّال":e(m.status==="approved"?"منتهي":m.status)}</span><div class="mut">${e(m.region)} · ${e(m.phone)} · ${m.expires_at?dt(m.expires_at):""}</div></div>
+ <div><button class="b s sm" data-rn="${e(id)}">تجديد</button> <button class="b r sm" data-sp="${e(id)}">إيقاف</button></div></div>`}).join(""):'<div class="empty">لا أعضاء بعد</div>';
+}
+const all=()=>{renderTop();renderOffers();renderMine();renderAdmin()};
+
+async function load(){
+ const [s,m,i]=await Promise.all([sb.from("settings").select().eq("id",1).maybeSingle(),sb.from("members").select(),sb.from("items").select()]);
+ S=s.data||{};M={};(m.data||[]).forEach(x=>M[x.user_id]=x);I=i.data||[];
+ if(me){myApp=(await sb.from("applications").select().eq("user_id",me.id).maybeSingle()).data;
+  if(admin)A=(await sb.from("applications").select().order("created_at")).data||[]}
+ all();
+}
+async function session(){
+ const {data}=await sb.auth.getSession();me=data.session?data.session.user:null;admin=false;filled=false;
+ if(me)admin=!!(await sb.from("admins").select().eq("user_id",me.id).maybeSingle()).data;
+ $("#auth").classList.add("hide");await load();
+}
+$("#authbtn").onclick=()=>$("#auth").classList.toggle("hide");
+const cred=()=>({email:$("#em").value.trim(),password:$("#pw").value});
+$("#login").onclick=async()=>{const {error}=await sb.auth.signInWithPassword(cred());error?toast("بيانات الدخول غير صحيحة"):session()};
+$("#signup").onclick=async()=>{const {error}=await sb.auth.signUp(cred());error?toast(error.message):(toast("تم إنشاء الحساب"),session())};
+$("#logout").onclick=async()=>{await sb.auth.signOut();session()};
+["q","fr","cur"].forEach(i=>$("#"+i).oninput=renderOffers);
+
+$("#a-send").onclick=async()=>{
+ const name=$("#a-name").value.trim(),phone=$("#a-phone").value.trim();
+ if(!me)return toast("سجّل دخولك أولاً");if(!name||!phone)return toast("أدخل الاسم ورقم التواصل");
+ const {error}=await sb.from("applications").upsert({user_id:me.id,name,phone,role:$("#a-role").value,region:$("#a-reg").value,note:$("#a-note").value.trim()});
+ error?toast("تعذّر إرسال الطلب"):(toast("تم إرسال طلبك"),load());
+};
+$("#m-add").onclick=async()=>{
+ const t=$("#m-t").value.trim(),u=$("#m-u").value.trim(),p=Number($("#m-p").value);
+ if(!t||!u||!(p>0))return toast("أكمل بيانات المنتج");
+ let usd=p;if($("#m-c").value==="syp"){if(!rate())return toast("سعر الصرف غير محدد");usd=p/rate()}
+ const {error}=await sb.from("items").insert({user_id:me.id,title:t,unit:u,price_usd:Math.round(usd*100)/100,region:$("#m-r").value});
+ if(error)return toast("تعذّر الحفظ (تأكد أن اشتراكك فعّال)");["m-t","m-u","m-p"].forEach(i=>$("#"+i).value="");load();
+};
+$("#mine-list").onclick=async ev=>{const id=ev.target.dataset.del;if(!id)return;const {error}=await sb.from("items").delete().eq("id",id);error?toast("تعذّر الحذف"):load()};
+$("#s-save").onclick=async()=>{
+ const {error}=await sb.from("settings").upsert({id:1,rate:Number($("#s-rate").value)||0,monthly:Number($("#s-m").value)||0,yearly:Number($("#s-y").value)||0,updated_at:new Date().toISOString()});
+ error?toast("تعذّر الحفظ"):(toast("تم الحفظ"),load());
+};
+const exp=(plan,from=Date.now())=>new Date(from+(plan==="yearly"?365:30)*DAY).toISOString();
+$("#t-admin").onclick=async ev=>{const d=ev.target.dataset;let r;
+ if(d.ap){const a=A.find(x=>x.user_id===d.id);if(!a)return;
+  r=await sb.from("members").upsert({user_id:a.user_id,name:a.name,phone:a.phone,role:a.role,region:a.region,status:"approved",plan:d.ap,expires_at:exp(d.ap)});
+  if(!r.error)r=await sb.from("applications").delete().eq("user_id",a.user_id)}
+ else if(d.rj){const a=A.find(x=>x.user_id===d.rj);
+  r=await sb.from("members").upsert({user_id:d.rj,name:a?a.name:"",status:"rejected",expires_at:new Date().toISOString()});
+  if(!r.error)r=await sb.from("applications").delete().eq("user_id",d.rj)}
+ else if(d.rn){const m=M[d.rn];r=await sb.from("members").update({status:"approved",expires_at:exp(m.plan,Math.max(Date.now(),new Date(m.expires_at).getTime()))}).eq("user_id",d.rn)}
+ else if(d.sp)r=await sb.from("members").update({status:"suspended"}).eq("user_id",d.sp);
+ else return;
+ r.error?toast("تعذّرت العملية"):(toast("تم"),load());
+};
+sb.auth.onAuthStateChange(()=>{});
+session();
+</script>
+</body>
+</html>
